@@ -215,13 +215,40 @@ describe("resolveCliPath", () => {
 describe("createObsidianRunningChecker", () => {
   it("returns true when pgrep succeeds", async () => {
     const execFile = fakeExecFile({ stdout: "12345\n" });
-    const check = createObsidianRunningChecker({ execFile, ttlMs: 0 });
+    const check = createObsidianRunningChecker({ execFile, ttlMs: 0, platform: "darwin" });
     assert.equal(await check(), true);
+    assert.equal(execFile.calls[0].cli, "pgrep");
   });
 
   it("returns false when pgrep throws", async () => {
     const execFile = async () => { throw new Error("no proc"); };
-    const check = createObsidianRunningChecker({ execFile, ttlMs: 0 });
+    const check = createObsidianRunningChecker({ execFile, ttlMs: 0, platform: "darwin" });
+    assert.equal(await check(), false);
+  });
+
+  it("uses tasklist on win32 and returns true when Obsidian.exe is listed", async () => {
+    const execFile = fakeExecFile({
+      stdout: '"Obsidian.exe","9024","Console","1","215,332 K"\r\n"Obsidian.exe","25892","Console","1","98,104 K"\r\n',
+    });
+    const check = createObsidianRunningChecker({ execFile, ttlMs: 0, platform: "win32" });
+    assert.equal(await check(), true);
+    assert.equal(execFile.calls[0].cli, "tasklist");
+    assert.deepEqual(execFile.calls[0].args, [
+      "/FI", "IMAGENAME eq Obsidian.exe", "/FO", "CSV", "/NH",
+    ]);
+  });
+
+  it("returns false on win32 when tasklist reports no match (exit 0)", async () => {
+    const execFile = fakeExecFile({
+      stdout: "INFO: No tasks are running which match the specified criteria.\r\n",
+    });
+    const check = createObsidianRunningChecker({ execFile, ttlMs: 0, platform: "win32" });
+    assert.equal(await check(), false);
+  });
+
+  it("returns false on win32 when tasklist throws", async () => {
+    const execFile = async () => { throw new Error("tasklist failed"); };
+    const check = createObsidianRunningChecker({ execFile, ttlMs: 0, platform: "win32" });
     assert.equal(await check(), false);
   });
 
@@ -231,7 +258,7 @@ describe("createObsidianRunningChecker", () => {
       calls += 1;
       return { stdout: "1\n", stderr: "" };
     };
-    const check = createObsidianRunningChecker({ execFile, ttlMs: 10_000 });
+    const check = createObsidianRunningChecker({ execFile, ttlMs: 10_000, platform: "darwin" });
     assert.equal(await check(), true);
     assert.equal(await check(), true);
     assert.equal(calls, 1);
@@ -244,7 +271,7 @@ describe("createObsidianRunningChecker", () => {
       return { stdout: "1\n", stderr: "" };
     };
     // ttlMs=0 means cache always expired.
-    const check = createObsidianRunningChecker({ execFile, ttlMs: 0 });
+    const check = createObsidianRunningChecker({ execFile, ttlMs: 0, platform: "darwin" });
     await check();
     await check();
     assert.equal(calls, 2);
