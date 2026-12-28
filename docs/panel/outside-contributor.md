@@ -33,3 +33,11 @@ Verdict: <ship | fix | rethink>
 - [ ] <blocker or fix, one line> — <where>
 - [x] <item from an earlier review, now fixed> — fixed in <sha or PR>
 -->
+
+### 2026-12-28 — PR #105 and PR #106
+Verdict: fix
+- [ ] blocker: no reply to #104, #105 or #106
+- [ ] blocker: CI gave neither author a result
+- [ ] fix: nothing tells contributors to target `dev`
+- [ ] fix: CI does not run on Windows
+- [ ] fix: credit both authors in the changelog
