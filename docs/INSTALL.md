@@ -155,6 +155,7 @@ Tell them, plainly:
 | `obsidian-cli` no output / "not running" | CLI toggle off or app closed | Step 3 — open app + enable toggle, retry. |
 | `CLI_NOT_FOUND` after restart | Wrong `OBSIDIAN_CLI_PATH` | Re-locate the binary (Step 3), fix config. |
 | `OBSIDIAN_NOT_RUNNING` at chat time | Obsidian closed | Open it; it may be minimized. |
+| `OBSIDIAN_NOT_RUNNING` while Obsidian is open | The running check can't see Obsidian | Set `OBSIDIAN_SKIP_PROCESS_CHECK` to `"1"` in the config's `env` block, restart Claude Desktop, and report it as a bug. |
 | Existing `mcpServers` vanished | Config was overwritten, not merged | Restore from the pre-edit read; merge instead. |
 
 Reference for env vars and the optional config file: [README → Environment variables](../README.md#environment-variables).
