@@ -36,8 +36,8 @@ Verdict: <ship | fix | rethink>
 
 ### 2026-12-28 — PR #105 and PR #106
 Verdict: fix
-- [ ] blocker: no reply to #104, #105 or #106
+- [x] blocker: no reply to #104, #105 or #106 — replied on both PRs 2026-12-28
 - [ ] blocker: CI gave neither author a result
 - [ ] fix: nothing tells contributors to target `dev`
-- [ ] fix: CI does not run on Windows
-- [ ] fix: credit both authors in the changelog
+- [x] fix: CI does not run on Windows — fixed in PR #108
+- [x] fix: credit both authors in the changelog — fixed in PR #108
