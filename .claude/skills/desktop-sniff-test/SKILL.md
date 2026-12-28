@@ -35,14 +35,13 @@ Then replace it with the local dev server:
 ```json
 "obsidian": {
   "command": "node",
-  "args": ["<project-root>/server.js"],
-  "env": {
-    "OBSIDIAN_VAULT": "<keep existing vault value>"
-  }
+  "args": ["<project-root>/bin/server.js"],
+  "env": <existing env block, unchanged>
 }
 ```
 
-Preserve the existing `OBSIDIAN_VAULT` value — don't hardcode it.
+Keep every variable in the existing `env` block, not only `OBSIDIAN_VAULT`, and don't
+hardcode values. Use the actual absolute path to the project root.
 
 Tell the user:
 ```
@@ -116,7 +115,7 @@ Config restored to production. Restart Claude Desktop to pick up the change.
 ### Step 5: Summary
 
 Report final status:
-- Test results (X/10)
+- Test results (X/N)
 - Ship/no-ship recommendation
 - Any issues that need fixing before publish
 - If all passed: suggest next step (version bump, npm publish, etc.)
