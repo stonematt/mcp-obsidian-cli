@@ -46,6 +46,7 @@ node --version
 
 If absent or below 18:
 - macOS with Homebrew: `brew install node`
+- Windows with winget: `winget install --id OpenJS.NodeJS.LTS -e` (open a new shell afterwards so `node` is on PATH)
 - Otherwise: direct the user to https://nodejs.org (LTS) and stop until installed.
 
 ### 2. Verify the package resolves
@@ -60,7 +61,7 @@ A version number confirms npx can fetch it at runtime. A network/404 error means
 
 The binary lives inside the app bundle:
 - macOS: `/Applications/Obsidian.app/Contents/MacOS/obsidian-cli`
-- Windows: under the Obsidian install dir (e.g. `%LOCALAPPDATA%\Obsidian\obsidian-cli.exe`)
+- Windows: `Obsidian.com` next to `Obsidian.exe` in the install dir — per-user installs put it at `%LOCALAPPDATA%\Programs\Obsidian\Obsidian.com`. (`Obsidian.exe` is the GUI; `Obsidian.com` is the console CLI entry point.)
 
 Test it with a read-only command against the vault:
 
@@ -68,7 +69,15 @@ Test it with a read-only command against the vault:
 "/Applications/Obsidian.app/Contents/MacOS/obsidian-cli" vault="VAULT_NAME" recents
 ```
 
+Windows (PowerShell):
+
+```powershell
+& "$env:LOCALAPPDATA\Programs\Obsidian\Obsidian.com" vault="VAULT_NAME" recents
+```
+
 (CLI syntax is `verb param=value`; `vault=` must be the first parameter. Quote values with spaces.)
+
+If Obsidian was *just* launched, the first call can fail with `Command "recents" not found` while the vault is still loading. Wait a few seconds and retry before treating it as a failure.
 
 - **Works (returns files):** CLI is enabled. Record the binary path for Step 4 and continue.
 - **Fails / "not running" / no response:** the CLI toggle is off, or Obsidian is closed. Do both:
@@ -82,6 +91,7 @@ Test it with a read-only command against the vault:
 Config file (create if missing; create parent dirs as needed):
 - macOS: `~/Library/Application Support/Claude/claude_desktop_config.json`
 - Windows: `%APPDATA%\Claude\claude_desktop_config.json`
+  - Packaged (MSIX / Microsoft Store) installs may keep their data elsewhere. If `%APPDATA%\Claude` holds no config and only a `.user-data-left.*` marker file, search `%LOCALAPPDATA%` for `claude_desktop_config.json` (e.g. `%LOCALAPPDATA%\Claude-Data\<package-id>\claude_desktop_config.json`) and edit that file — it's the one the app actually reads.
 
 **Merge** into the existing JSON — read it first, preserve any other `mcpServers` entries, add or replace only the `obsidian` key:
 
@@ -102,6 +112,7 @@ Config file (create if missing; create parent dirs as needed):
 
 - Substitute the real `VAULT_NAME`.
 - Include `OBSIDIAN_CLI_PATH` only if the binary is **not** on PATH (it usually isn't). Use the exact path verified in Step 3.
+- **Windows:** always set `OBSIDIAN_CLI_PATH` (auto-discovery is macOS-only), and escape backslashes in JSON, e.g. `"C:\\Users\\<you>\\AppData\\Local\\Programs\\Obsidian\\Obsidian.com"`.
 - Validate the file parses as JSON before saving.
 
 ### 5. Verify the chain
@@ -111,7 +122,7 @@ You've already proven `obsidian-cli` answers (Step 3) and the package resolves (
 ### 6. Report to the user
 
 Tell them, plainly:
-1. **Restart Claude Desktop** (quit fully, reopen) so it picks up the new server.
+1. **Restart Claude Desktop** (quit fully, reopen — on Windows, quit from the system-tray icon too) so it picks up the new server. If Node was installed during this run, the restart is also what puts it on Claude Desktop's PATH.
 2. In a Claude Desktop chat, ask: *"List my recent Obsidian files."* A list = success.
 3. If they see `OBSIDIAN_NOT_RUNNING`, open Obsidian. If `CLI_NOT_FOUND`, the `OBSIDIAN_CLI_PATH` is wrong — recheck Step 3.
 
