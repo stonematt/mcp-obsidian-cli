@@ -59,9 +59,11 @@ A version number confirms npx can fetch it at runtime. A network/404 error means
 
 ### 3. Enable and locate the Obsidian CLI
 
-The binary lives inside the app bundle:
+The CLI needs an Obsidian installer of 1.12.7 or newer ([Obsidian CLI docs](https://obsidian.md/help/cli)). The app updates itself without updating its installer, so an old install may need a fresh download from https://obsidian.md/download.
+
+Where the binary lives:
 - macOS: `/Applications/Obsidian.app/Contents/MacOS/obsidian-cli`
-- Windows: `Obsidian.com` next to `Obsidian.exe` in the install dir — per-user installs put it at `%LOCALAPPDATA%\Programs\Obsidian\Obsidian.com`. (`Obsidian.exe` is the GUI; `Obsidian.com` is the console CLI entry point.)
+- Windows: `Obsidian.com` next to `Obsidian.exe` in the install dir — per-user installs put it at `%LOCALAPPDATA%\Programs\Obsidian\Obsidian.com`, all-user installs at `%ProgramFiles%\Obsidian\Obsidian.com`. (`Obsidian.exe` is the GUI; `Obsidian.com` is the console CLI entry point.)
 
 Test it with a read-only command against the vault:
 
@@ -82,7 +84,7 @@ If Obsidian was *just* launched, the first call can fail with `Command "recents"
 - **Works (returns files):** CLI is enabled. Record the binary path for Step 4 and continue.
 - **Fails / "not running" / no response:** the CLI toggle is off, or Obsidian is closed. Do both:
   1. Tell the user to open Obsidian (it can stay minimized).
-  2. Tell the user to enable **Settings → General → Advanced → "Command line interface"** (one toggle).
+  2. Tell the user to enable **Settings → General → Advanced → "Command line interface"**, then follow the prompt to register the CLI.
 
   Then re-run the test command. **Do not edit Obsidian's internal config files** to flip this — the GUI toggle is the supported path and editing internals risks corrupting the vault config.
 
@@ -112,7 +114,23 @@ Config file (create if missing; create parent dirs as needed):
 
 - Substitute the real `VAULT_NAME`.
 - Include `OBSIDIAN_CLI_PATH` only if the binary is **not** on PATH (it usually isn't). Use the exact path verified in Step 3.
-- **Windows:** always set `OBSIDIAN_CLI_PATH` (auto-discovery is macOS-only), and escape backslashes in JSON, e.g. `"C:\\Users\\<you>\\AppData\\Local\\Programs\\Obsidian\\Obsidian.com"`.
+- **Windows:** the server searches PATH and the two default install folders for `Obsidian.com`. Setting `OBSIDIAN_CLI_PATH` to the path verified in Step 3 is still the safest choice. Escape the backslashes in JSON:
+
+```json
+{
+  "mcpServers": {
+    "obsidian": {
+      "command": "npx",
+      "args": ["-y", "mcp-obsidian-cli"],
+      "env": {
+        "OBSIDIAN_VAULT": "VAULT_NAME",
+        "OBSIDIAN_CLI_PATH": "C:\\Users\\YOU\\AppData\\Local\\Programs\\Obsidian\\Obsidian.com"
+      }
+    }
+  }
+}
+```
+
 - Validate the file parses as JSON before saving.
 
 ### 5. Verify the chain

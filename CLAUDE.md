@@ -47,6 +47,7 @@ Key dependencies: `@modelcontextprotocol/sdk` (MCP protocol), `zod` (tool input 
 | `OBSIDIAN_VAULT` | _(none)_ | Target vault name |
 | `OBSIDIAN_CLI_PATH` | `obsidian-cli` | Path to CLI binary |
 | `OBSIDIAN_TIMEOUT_MS` | `15000` | Command timeout |
+| `OBSIDIAN_SKIP_PROCESS_CHECK` | _(none)_ | Set to `1` to skip the running-Obsidian check |
 | `XDG_CONFIG_HOME` | `~/.config` | Config file base path |
 
 ## Agent skills

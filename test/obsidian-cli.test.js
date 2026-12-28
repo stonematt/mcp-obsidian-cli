@@ -186,7 +186,7 @@ describe("resolveCliPath", () => {
   it("uses `which obsidian-cli` when default sentinel and PATH lookup succeeds", async () => {
     const execFile = fakeExecFile({ stdout: "/usr/local/bin/obsidian-cli\n" });
     const existsSync = () => false;
-    const resolved = await resolveCliPath("obsidian-cli", { execFile, existsSync });
+    const resolved = await resolveCliPath("obsidian-cli", { execFile, existsSync, platform: "darwin" });
     assert.equal(resolved, "/usr/local/bin/obsidian-cli");
   });
 
@@ -197,14 +197,14 @@ describe("resolveCliPath", () => {
       throw new Error("not found");
     };
     const existsSync = (p) => p === KNOWN_CLI_PATHS[0];
-    const resolved = await resolveCliPath("obsidian-cli", { execFile, existsSync });
+    const resolved = await resolveCliPath("obsidian-cli", { execFile, existsSync, platform: "darwin" });
     assert.equal(resolved, KNOWN_CLI_PATHS[0]);
   });
 
   it("returns configured value when nothing resolves", async () => {
     const execFile = async () => { throw new Error("nope"); };
     const existsSync = () => false;
-    const resolved = await resolveCliPath("obsidian-cli", { execFile, existsSync });
+    const resolved = await resolveCliPath("obsidian-cli", { execFile, existsSync, platform: "darwin" });
     assert.equal(resolved, "obsidian-cli");
   });
 });
@@ -414,5 +414,28 @@ describe("getKnownCliPaths", () => {
       env,
     });
     assert.equal(resolved, programFilesPath);
+  });
+
+  it("finds Obsidian.com in a custom folder on the Windows PATH, without spawning anything", async () => {
+    const execFile = async () => { throw new Error("should not be called"); };
+    const custom = "D:\\Apps\\Obsidian\\Obsidian.com";
+    for (const name of ["PATH", "Path"]) {
+      const resolved = await resolveCliPath("obsidian-cli", {
+        execFile,
+        existsSync: (p) => p === custom,
+        platform: "win32",
+        env: { [name]: 'C:\\Windows;"D:\\Apps\\Obsidian"' },
+      });
+      assert.equal(resolved, custom);
+    }
+  });
+
+  it("returns the configured value on win32 when nothing is found", async () => {
+    const resolved = await resolveCliPath("obsidian-cli", {
+      existsSync: () => false,
+      platform: "win32",
+      env: {},
+    });
+    assert.equal(resolved, "obsidian-cli");
   });
 });

@@ -28,6 +28,7 @@ import { fileURLToPath } from "node:url";
 import {
   loadConfig,
   loadKnownVaults,
+  obsidianRegistryPath,
   loadVersion,
 } from "../lib/helpers.js";
 import {
@@ -45,10 +46,11 @@ const PKG_JSON = join(REPO_ROOT, "package.json");
 
 const configBase = process.env.XDG_CONFIG_HOME || join(homedir(), ".config");
 const CONFIG_FILE = join(configBase, "mcp-obsidian-cli", "config.yaml");
-const OBSIDIAN_REGISTRY = join(
-  homedir(),
-  "Library/Application Support/obsidian/obsidian.json",
-);
+const OBSIDIAN_REGISTRY = obsidianRegistryPath({
+  platform: process.platform,
+  env: process.env,
+  home: homedir(),
+});
 
 const PROMPT_FILES = [
   "obsidian-cli",
@@ -115,7 +117,7 @@ async function main() {
   const running = await isObsidianRunning();
   if (!running) {
     console.error(
-      "Warning: Obsidian.app not detected. Server will accept connections; tool calls will fail until Obsidian is running (it can stay backgrounded/minimized — no need to switch to it). Set OBSIDIAN_SKIP_PROCESS_CHECK=1 to bypass this check.",
+      "Warning: Obsidian not detected. Server will accept connections; tool calls will fail until Obsidian is running (it can stay backgrounded/minimized — no need to switch to it). Set OBSIDIAN_SKIP_PROCESS_CHECK=1 to bypass this check.",
     );
   }
 

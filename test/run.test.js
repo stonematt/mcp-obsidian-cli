@@ -70,14 +70,14 @@ describe("startup", () => {
 
   test("warns on stderr when Obsidian is not running", { skip: obsidianRunning && "Obsidian is running" }, async () => {
     const { stderr } = await runServerOnce();
-    if (!stderr.includes("Obsidian.app not detected")) {
-      throw new Error(`Expected "Obsidian.app not detected" warning in stderr, got: ${stderr}`);
+    if (!stderr.includes("Obsidian not detected")) {
+      throw new Error(`Expected "Obsidian not detected" warning in stderr, got: ${stderr}`);
     }
   });
 
   test("no warning when Obsidian is running", { skip: !obsidianRunning && "Obsidian is not running" }, async () => {
     const { stderr } = await runServerOnce();
-    if (stderr.includes("Obsidian.app not detected")) {
+    if (stderr.includes("Obsidian not detected")) {
       throw new Error(`Unexpected "not detected" warning when Obsidian is running. stderr: ${stderr}`);
     }
   });

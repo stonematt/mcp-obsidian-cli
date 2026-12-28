@@ -583,7 +583,7 @@ describe("createServer", () => {
         arguments: {},
       });
       assert.equal(res.isError, true);
-      assert.match(res.content[0].text, /Obsidian.app is not running/);
+      assert.match(res.content[0].text, /Obsidian is not running/);
       assert.equal(cli.calls.length, 0);
     });
   });

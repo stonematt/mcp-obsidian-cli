@@ -46,7 +46,7 @@ npx mcp-obsidian-cli
 The install prompt checks each of these. Listed here for reference:
 
 - Obsidian running with its command line interface enabled (Settings → General → Advanced → **Command line interface**). The CLI ships built into Obsidian — nothing extra to install.
-- `obsidian-cli` reachable. macOS auto-detects it inside the Obsidian app bundle, so there is nothing to configure. Windows probes `%ProgramFiles%\Obsidian\Obsidian.com` and `%LOCALAPPDATA%\Programs\Obsidian\Obsidian.com`; Linux has no auto-detection. Set `OBSIDIAN_CLI_PATH` to point at the binary when it lives elsewhere.
+- `obsidian-cli` reachable. macOS auto-detects it inside the Obsidian app bundle, so there is nothing to configure. Windows looks for `Obsidian.com` on PATH, then in `%ProgramFiles%\Obsidian` and `%LOCALAPPDATA%\Programs\Obsidian`; Linux has no auto-detection. Set `OBSIDIAN_CLI_PATH` to point at the binary when it lives elsewhere.
 - Node.js >= 18
 
 ## How it works
@@ -87,7 +87,7 @@ It talks to the running Obsidian instance, so it works with your vault the way O
 
 Automated installers should use the prompt under [Install](#install), which handles vault name, CLI path, and verification. This block is the hand-edit fallback.
 
-Add to `~/Library/Application Support/Claude/claude_desktop_config.json`:
+Add to `~/Library/Application Support/Claude/claude_desktop_config.json` on macOS, or `%APPDATA%\Claude\claude_desktop_config.json` on Windows:
 
 ```json
 {
