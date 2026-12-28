@@ -38,6 +38,13 @@
           "isRequired": false,
           "isSecret": false,
           "default": "15000"
+        },
+        {
+          "name": "OBSIDIAN_SKIP_PROCESS_CHECK",
+          "description": "Set to 1 to skip the check for a running Obsidian and always attempt the CLI call.",
+          "format": "string",
+          "isRequired": false,
+          "isSecret": false
         }
       ]
     }
