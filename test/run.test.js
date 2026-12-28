@@ -1,31 +1,11 @@
-import { spawn, execFileSync } from "node:child_process";
+import { spawn } from "node:child_process";
 import { test, describe } from "node:test";
 import { fileURLToPath } from "node:url";
+import { createObsidianRunningChecker } from "../lib/obsidian-cli.js";
 
-// Mirrors lib/obsidian-cli.js createObsidianRunningChecker so the skip
-// conditions below agree with what the server under test will report.
-function isObsidianRunning() {
-  try {
-    if (process.platform === "win32") {
-      const out = execFileSync(
-        "tasklist",
-        ["/FI", "IMAGENAME eq Obsidian.exe", "/FO", "CSV", "/NH"],
-        { timeout: 2000, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] },
-      );
-      // tasklist exits 0 even with no match; only trust stdout content.
-      return /obsidian\.exe/i.test(out);
-    }
-    execFileSync("pgrep", ["-f", "/Applications/Obsidian.app/Contents/MacOS/Obsidian$"], {
-      timeout: 2000,
-      stdio: "ignore",
-    });
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-const obsidianRunning = isObsidianRunning();
+// Use the server's own checker, so the skip conditions below agree with what
+// the server under test will report.
+const obsidianRunning = await createObsidianRunningChecker()();
 
 async function runServerOnce() {
   // fileURLToPath (not URL#pathname) so Windows drive letters resolve correctly.

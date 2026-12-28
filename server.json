@@ -25,7 +25,7 @@
         },
         {
           "name": "OBSIDIAN_CLI_PATH",
-          "description": "Path to the obsidian-cli binary. Auto-discovered on macOS; set explicitly on Linux/Windows or if the binary is non-standard.",
+          "description": "Path to the obsidian-cli binary. Auto-discovered on macOS and Windows; set explicitly on Linux or if the binary is non-standard.",
           "format": "string",
           "isRequired": false,
           "isSecret": false,

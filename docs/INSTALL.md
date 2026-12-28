@@ -113,8 +113,8 @@ Config file (create if missing; create parent dirs as needed):
 ```
 
 - Substitute the real `VAULT_NAME`.
-- Include `OBSIDIAN_CLI_PATH` only if the binary is **not** on PATH (it usually isn't). Use the exact path verified in Step 3.
-- **Windows:** the server searches PATH and the two default install folders for `Obsidian.com`. Setting `OBSIDIAN_CLI_PATH` to the path verified in Step 3 is still the safest choice. Escape the backslashes in JSON:
+- **macOS:** include `OBSIDIAN_CLI_PATH` only if the binary is **not** on PATH (it usually isn't). Use the exact path verified in Step 3.
+- **Windows:** the server searches PATH and the two default install folders for `Obsidian.com`. Set `OBSIDIAN_CLI_PATH` to the path verified in Step 3 anyway, because it removes the guesswork. Escape the backslashes in JSON:
 
 ```json
 {
