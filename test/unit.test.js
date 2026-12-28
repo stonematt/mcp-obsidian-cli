@@ -11,6 +11,7 @@ import {
   jsonResult,
   buildCliArgs,
   cliNotFoundMessage,
+  obsidianRegistryPath,
   loadVersion,
 } from "../lib/helpers.js";
 
@@ -244,6 +245,34 @@ describe("cliNotFoundMessage", () => {
   it("does not reference the deprecated 'obsidian' binary", () => {
     const msg = cliNotFoundMessage("obsidian-cli");
     assert.doesNotMatch(msg, /ensure 'obsidian' is on PATH/);
+  });
+
+  it("points Windows users at Obsidian.com", () => {
+    const msg = cliNotFoundMessage("obsidian-cli", "win32");
+    assert.match(msg, /OBSIDIAN_CLI_PATH/);
+    assert.match(msg, /Obsidian\.com/);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// obsidianRegistryPath
+// ---------------------------------------------------------------------------
+
+describe("obsidianRegistryPath", () => {
+  it("uses Application Support on macOS", () => {
+    const p = obsidianRegistryPath({ platform: "darwin", env: {}, home: "/Users/x" });
+    assert.match(p, /Library[\\/]Application Support[\\/]obsidian[\\/]obsidian\.json$/);
+  });
+
+  it("uses APPDATA on Windows", () => {
+    const env = { APPDATA: "D:\\Roaming" };
+    const p = obsidianRegistryPath({ platform: "win32", env, home: "C:\\Users\\x" });
+    assert.equal(p, "D:\\Roaming\\obsidian\\obsidian.json");
+  });
+
+  it("falls back to the home folder on Windows when APPDATA is unset", () => {
+    const p = obsidianRegistryPath({ platform: "win32", env: {}, home: "C:\\Users\\x" });
+    assert.equal(p, "C:\\Users\\x\\AppData\\Roaming\\obsidian\\obsidian.json");
   });
 });
 

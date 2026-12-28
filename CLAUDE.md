@@ -34,9 +34,9 @@ Three pieces, no top-level side effects in `server.js`:
 
 - **`bin/server.js`** (entrypoint) — the only file that performs I/O at module load. Reads config, prompts, and `package.json#version`; probes the CLI path via `resolveCliPath`; builds the `ObsidianCli` adapter; calls `createServer(...)`; connects `StdioServerTransport`. Fatal errors here are the only path that calls `process.exit`.
 - **`server.js`** (`createServer` factory) — pure factory that returns a wired `McpServer`. Registers the generic `obsidian` pass-through tool, ~13 typed convenience tools, and four MCP prompts. Takes `cli`, `prompts`, `manifest` (reserved for #10), `version`, `knownVaults`, and `runtimeVault` as injected deps. Importing this file is silent.
-- **`lib/obsidian-cli.js`** — adapter around the `obsidian-cli` subprocess. `createObsidianCli({cliPath, vault, timeoutMs, execFile})` returns `{ exec, getVault, setVault }`; result shape is `{stdout, stderr, error|null}` with `error.type ∈ {CLI_NOT_FOUND, TIMEOUT, EXECUTION_ERROR}`. Also exports `resolveCliPath` (PATH / known paths / pgrep fallback) and `createObsidianRunningChecker` (TTL-cached pgrep probe). All probes are dependency-injectable for tests.
+- **`lib/obsidian-cli.js`** — adapter around the `obsidian-cli` subprocess. `createObsidianCli({cliPath, vault, timeoutMs, execFile})` returns `{ exec, getVault, setVault }`; result shape is `{stdout, stderr, error|null}` with `error.type ∈ {CLI_NOT_FOUND, TIMEOUT, EXECUTION_ERROR}`. Also exports `resolveCliPath` (PATH / known paths, plus a pgrep fallback on macOS) and `createObsidianRunningChecker` (TTL-cached probe: `tasklist` on Windows, `pgrep` elsewhere). All probes are dependency-injectable for tests.
 
-`lib/helpers.js` continues to host pure helpers: `loadConfig`, `loadVersion`, `parseArgs`, `buildCliArgs`, `loadKnownVaults`, `extractLeadingVault`, `text`, `errorResult`, `cliNotFoundMessage`.
+`lib/helpers.js` hosts small helpers with no state: `loadConfig`, `loadVersion`, `parseArgs`, `buildCliArgs`, `obsidianRegistryPath`, `loadKnownVaults`, `extractLeadingVault`, `text`, `errorResult`, `cliNotFoundMessage`.
 
 Key dependencies: `@modelcontextprotocol/sdk` (MCP protocol), `zod` (tool input schemas), `js-yaml` (config parsing).
 
@@ -47,6 +47,7 @@ Key dependencies: `@modelcontextprotocol/sdk` (MCP protocol), `zod` (tool input 
 | `OBSIDIAN_VAULT` | _(none)_ | Target vault name |
 | `OBSIDIAN_CLI_PATH` | `obsidian-cli` | Path to CLI binary |
 | `OBSIDIAN_TIMEOUT_MS` | `15000` | Command timeout |
+| `OBSIDIAN_SKIP_PROCESS_CHECK` | _(none)_ | Set to `1` to skip the running-Obsidian check |
 | `XDG_CONFIG_HOME` | `~/.config` | Config file base path |
 
 ## Agent skills

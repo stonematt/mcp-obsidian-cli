@@ -6,10 +6,17 @@ on:
     branches: [master, dev]
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     strategy:
+      fail-fast: false
       matrix:
+        os: [ubuntu-latest]
         node-version: [18, 20, 22]
+        include:
+          # Node 22 only: the test script's glob needs Node 21+ where the
+          # shell does not expand it, as on Windows.
+          - os: windows-latest
+            node-version: 22
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5

@@ -25,7 +25,7 @@
         },
         {
           "name": "OBSIDIAN_CLI_PATH",
-          "description": "Path to the obsidian-cli binary. Auto-discovered on macOS; set explicitly on Linux/Windows or if the binary is non-standard.",
+          "description": "Path to the obsidian-cli binary. Auto-discovered on macOS and Windows; set explicitly on Linux or if the binary is non-standard.",
           "format": "string",
           "isRequired": false,
           "isSecret": false,
@@ -38,6 +38,13 @@
           "isRequired": false,
           "isSecret": false,
           "default": "15000"
+        },
+        {
+          "name": "OBSIDIAN_SKIP_PROCESS_CHECK",
+          "description": "Set to 1 to skip the check for a running Obsidian and always attempt the CLI call.",
+          "format": "string",
+          "isRequired": false,
+          "isSecret": false
         }
       ]
     }

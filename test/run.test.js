@@ -1,22 +1,15 @@
-import { spawn, execFileSync } from "node:child_process";
+import { spawn } from "node:child_process";
 import { test, describe } from "node:test";
+import { fileURLToPath } from "node:url";
+import { createObsidianRunningChecker } from "../lib/obsidian-cli.js";
 
-function isObsidianRunning() {
-  try {
-    execFileSync("pgrep", ["-f", "/Applications/Obsidian.app/Contents/MacOS/Obsidian$"], {
-      timeout: 2000,
-      stdio: "ignore",
-    });
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-const obsidianRunning = isObsidianRunning();
+// Use the server's own checker, so the skip conditions below agree with what
+// the server under test will report.
+const obsidianRunning = await createObsidianRunningChecker()();
 
 async function runServerOnce() {
-  const serverPath = new URL("../bin/server.js", import.meta.url).pathname;
+  // fileURLToPath (not URL#pathname) so Windows drive letters resolve correctly.
+  const serverPath = fileURLToPath(new URL("../bin/server.js", import.meta.url));
   const proc = spawn("node", [serverPath], {
     stdio: ["pipe", "pipe", "pipe"],
     timeout: 10000,
@@ -57,14 +50,14 @@ describe("startup", () => {
 
   test("warns on stderr when Obsidian is not running", { skip: obsidianRunning && "Obsidian is running" }, async () => {
     const { stderr } = await runServerOnce();
-    if (!stderr.includes("Obsidian.app not detected")) {
-      throw new Error(`Expected "Obsidian.app not detected" warning in stderr, got: ${stderr}`);
+    if (!stderr.includes("Obsidian not detected")) {
+      throw new Error(`Expected "Obsidian not detected" warning in stderr, got: ${stderr}`);
     }
   });
 
   test("no warning when Obsidian is running", { skip: !obsidianRunning && "Obsidian is not running" }, async () => {
     const { stderr } = await runServerOnce();
-    if (stderr.includes("Obsidian.app not detected")) {
+    if (stderr.includes("Obsidian not detected")) {
       throw new Error(`Unexpected "not detected" warning when Obsidian is running. stderr: ${stderr}`);
     }
   });
