@@ -121,6 +121,7 @@ Pass criteria:
 Cleanup: Call obsidian({ command: "vault=tyee delete path=0.inbox/sniff-test-tyee.md" }).
 
 ### T13: Vault override — create note in `scarp`
+Best run with the `scarp` window closed in Obsidian, so the first call reaches a vault that is still loading (#57).
 Action: Call obsidian({ command: "vault=scarp create path=0.inbox/sniff-test-scarp.md content=\"# Sniff Test (scarp)\\n\\nVault override smoke test.\"" }).
 Then call obsidian({ command: "vault=scarp read path=0.inbox/sniff-test-scarp.md" }) to verify.
 Pass criteria:
@@ -129,6 +130,7 @@ Pass criteria:
 - [ ] Content includes "# Sniff Test (scarp)"
 - [ ] No "vault not found" / routing error from CLI
 Cleanup: Call obsidian({ command: "vault=scarp delete path=0.inbox/sniff-test-scarp.md" }).
+Then call obsidian({ command: "vault=tyee vault" }) so that later calls go to `tyee` again.
 
 ## Report Format
 

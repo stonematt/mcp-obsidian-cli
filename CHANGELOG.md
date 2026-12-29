@@ -6,6 +6,8 @@
 - **Tool calls work on Windows.** The check for a running Obsidian was macOS-only, so every call on Windows failed with `OBSIDIAN_NOT_RUNNING`. It now asks Windows directly (#104). Thanks to @onderxyilmaz (#105) and @mattymil (#106), who each reported and fixed it.
 - **Windows vault names are checked.** The server now reads Obsidian's vault list on Windows, so a mistyped vault is rejected. If no vault is configured, the first call now asks which vault to use, as on macOS.
 - **The install guide names the right Windows CLI file**, `Obsidian.com`, and covers registering the CLI and packaged Claude Desktop installs (#106).
+- **Failed commands are reported as failures.** Obsidian prints errors such as `File "x" not found` as normal output, and the server passed them on as successful results. Those tool calls now return an error (#113).
+- **The first command after switching vaults is retried once** if Obsidian says the command does not exist, which can happen while the vault is still loading (#57).
 
 ### Added
 - **The CLI is found automatically on Windows**, on PATH or in the default install folders (#105).
