@@ -21,7 +21,7 @@ _Avoid_: convenience tool, wrapper tool, specific tool.
 ### Architecture
 
 **ObsidianCli**:
-The adapter that wraps the `obsidian` subprocess. A dumb pipe: one method `exec(args) → {stdout, stderr, error|null}`. Injects `vault=` internally. Owns timeout, ENOENT mapping, and CLI-path resolution.
+The adapter that wraps the `obsidian` subprocess. One method: `exec(args) → {stdout, stderr, error|null}`. Injects `vault=` internally. Owns timeout, ENOENT mapping, and CLI-path resolution. Reports the failures that the CLI prints with exit code 0 as errors, and retries the first call to a different vault once if the CLI does not know the verb yet.
 _Avoid_: ObsidianClient, CliAdapter, runner.
 
 **VerbManifest**:
@@ -52,7 +52,7 @@ Middleware in `runTool` that watches for `restart`, `reload`, or `plugin:reload`
 ## Example dialogue
 
 > **Dev:** "If I add a typed tool for `move`, does the **ObsidianCli** change?"
-> **Domain expert:** "No. The **ObsidianCli** is a dumb pipe — adding a **Verb** never deepens it. You add one entry to the tool registry; the adapter is untouched."
+> **Domain expert:** "No. You add one entry to the tool registry. The one exception is a **Verb** that prints text stored in the vault: list it in `lib/cli-failure.js`, so that a note starting with `Error:` is not taken for a failure. `exec` itself stays the only method."
 
 > **Dev:** "What's the difference between the **Cheatsheet** and `obsidian_help`?"
 > **Domain expert:** "The **Cheatsheet** is routing — picked-up automatically when the LLM scans tool descriptions. `obsidian_help` is on-demand syntax. Three roles, no overlap: **Cheatsheet** routes, `obsidian_help` looks up syntax, MCP prompts give deep reference."

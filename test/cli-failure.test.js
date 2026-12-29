@@ -8,8 +8,8 @@ const NO_CREATE =
 
 describe("detectCliFailure", () => {
   const failures = [
-    ["unknown command", 'Error: Command "nope" not found. It may require a plugin to be enabled.', ["nope"], "COMMAND_NOT_FOUND"],
-    ["unknown command behind vault=", NO_CREATE, ["vault=scarp", "create", "path=a.md"], "COMMAND_NOT_FOUND"],
+    ["unknown verb", 'Error: Command "nope" not found. It may require a plugin to be enabled.', ["nope"], "VERB_NOT_FOUND"],
+    ["unknown verb behind vault=", NO_CREATE, ["vault=scarp", "create", "path=a.md"], "VERB_NOT_FOUND"],
     ["unknown palette command id", 'Error: Command "a:b" not found. Use "commands" to list available command IDs.', ["command", "id=a:b"], "EXECUTION_ERROR"],
     ["missing file on a write", 'Error: File "x.md" not found.', ["delete", "path=x.md"], "EXECUTION_ERROR"],
     ["missing file on a read", 'Error: File "a/x.md" not found.', ["vault=v", "read", "path=a/x.md"], "EXECUTION_ERROR"],
@@ -17,6 +17,8 @@ describe("detectCliFailure", () => {
     ["missing parameter on a read verb", "Error: Missing required parameter: query=<text>\nUsage: search query=<text> [total]", ["search"], "EXECUTION_ERROR"],
     ["other wording on a write", "Error: Something else went wrong", ["create", "path=x.md"], "EXECUTION_ERROR"],
     ["unknown vault", "Vault not found.", ["vault=nope", "files"], "VAULT_NOT_FOUND"],
+    ["unknown vault on a read", "Vault not found.", ["vault=nope", "read", "path=a.md"], "VAULT_NOT_FOUND"],
+    ["missing base file", "Error: Base file not found: b", ["base:query", "file=b"], "EXECUTION_ERROR"],
   ];
   for (const [name, stdout, args, type] of failures) {
     it(`flags ${name}`, () => {
@@ -31,7 +33,6 @@ describe("detectCliFailure", () => {
     ["a longer note that starts with Error:", 'Error: File "x.md" not found.\nSeen again today.', ["read", "path=x.md"]],
     ["a note that quotes a failure about another file", 'Error: File "other.md" not found.', ["read", "path=log.md"]],
     ["a property value that starts with Error:", "Error: timeout", ["property:read", "name=status"]],
-    ["a note that says Vault not found.", "Vault not found.", ["read", "path=log.md"]],
     ["output with Error: further down", "created\nError: none", ["create", "path=x.md"]],
   ];
   for (const [name, stdout, args] of results) {
@@ -63,7 +64,7 @@ describe("createObsidianCli — failures and the vault retry", () => {
     });
   });
 
-  it("retries the same command once after a vault switch", async () => {
+  it("retries the same call once after a vault switch", async () => {
     const { cli, calls } = adapter(["ok", NO_CREATE, "Created: a.md"], { vault: "tyee" });
     await cli.exec(["files"]);
     const res = await cli.exec(["vault=scarp", "create", "path=a.md"]);
@@ -77,7 +78,7 @@ describe("createObsidianCli — failures and the vault retry", () => {
     const { cli, calls } = adapter(["ok", NO_CREATE], { vault: "tyee" });
     await cli.exec(["files"]);
     const res = await cli.exec(["create", "path=a.md"]);
-    assert.equal(res.error.type, "COMMAND_NOT_FOUND");
+    assert.equal(res.error.type, "VERB_NOT_FOUND");
     assert.equal(calls.length, 2);
   });
 
@@ -90,7 +91,7 @@ describe("createObsidianCli — failures and the vault retry", () => {
   it("stops after one retry, explains why, and retries again next time", async () => {
     const { cli, calls } = adapter([NO_CREATE]);
     const res = await cli.exec(["vault=scarp", "create", "path=a.md"]);
-    assert.equal(res.error.type, "COMMAND_NOT_FOUND");
+    assert.equal(res.error.type, "VERB_NOT_FOUND");
     assert.match(res.error.message, /may still be loading/);
     assert.equal(calls.length, 2);
     await cli.exec(["vault=scarp", "create", "path=a.md"]);
