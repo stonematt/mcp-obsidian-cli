@@ -1,5 +1,5 @@
 name: Publish watchdog
-# Opens an issue when publish.yml fails. Separate from publish.yml so that it
+# Opens an issue when publish.yml fails or is cancelled. Separate from publish.yml so that it
 # still runs when the publish job dies. GitHub only starts it from the copy on
 # the default branch (master).
 on:
@@ -10,12 +10,14 @@ permissions:
   contents: read
   actions: read
   issues: write
-# One at a time, so two failures of one version cannot both open an issue.
-concurrency:
-  group: publish-watchdog
 jobs:
   report:
-    if: contains(fromJSON('["failure", "timed_out", "startup_failure"]'), github.event.workflow_run.conclusion)
+    # A cancelled run counts: the tag may already be pushed.
+    if: contains(fromJSON('["failure", "timed_out", "startup_failure", "cancelled"]'), github.event.workflow_run.conclusion)
+    # One at a time, so two failures of one version cannot both open an issue.
+    # Set on the job so that skipped runs after a success do not queue here.
+    concurrency:
+      group: publish-watchdog
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
