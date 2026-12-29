@@ -52,7 +52,7 @@ Middleware in `runTool` that watches for `restart`, `reload`, or `plugin:reload`
 ## Example dialogue
 
 > **Dev:** "If I add a typed tool for `move`, does the **ObsidianCli** change?"
-> **Domain expert:** "No. You add one entry to the tool registry. The one exception is a **Verb** that prints text stored in the vault: list it in `lib/cli-failure.js`, so that a note starting with `Error:` is not taken for a failure. `exec` itself stays the only method."
+> **Domain expert:** "No. Adding a **Verb** never changes the **ObsidianCli**. You add one entry to the tool registry; the adapter is untouched."
 
 > **Dev:** "What's the difference between the **Cheatsheet** and `obsidian_help`?"
 > **Domain expert:** "The **Cheatsheet** is routing — picked-up automatically when the LLM scans tool descriptions. `obsidian_help` is on-demand syntax. Three roles, no overlap: **Cheatsheet** routes, `obsidian_help` looks up syntax, MCP prompts give deep reference."

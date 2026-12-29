@@ -15,6 +15,9 @@ describe("detectCliFailure", () => {
     ["missing file on a read", 'Error: File "a/x.md" not found.', ["vault=v", "read", "path=a/x.md"], "EXECUTION_ERROR"],
     ["missing template", 'Error: Template "t" not found.', ["template:read", "name=t"], "EXECUTION_ERROR"],
     ["missing parameter on a read verb", "Error: Missing required parameter: query=<text>\nUsage: search query=<text> [total]", ["search"], "EXECUTION_ERROR"],
+    ["no open file on a read", "Error: No active file. Use file=<name> or path=<path> to specify a file.", ["read"], "EXECUTION_ERROR"],
+    ["a disabled core plugin", "Error: Daily notes plugin is not enabled.", ["daily:read"], "EXECUTION_ERROR"],
+    ["one-line vault text that looks like a failure", "Error: disk full", ["read", "path=log.md"], "EXECUTION_ERROR"],
     ["other wording on a write", "Error: Something else went wrong", ["create", "path=x.md"], "EXECUTION_ERROR"],
     ["unknown vault", "Vault not found.", ["vault=nope", "files"], "VAULT_NOT_FOUND"],
     ["unknown vault on a read", "Vault not found.", ["vault=nope", "read", "path=a.md"], "VAULT_NOT_FOUND"],
@@ -29,10 +32,8 @@ describe("detectCliFailure", () => {
   const results = [
     ["ordinary output", "a.md\nb.md", ["files"]],
     ["empty output", "", ["files"]],
-    ["a one-line note that starts with Error:", "Error: disk full", ["read", "path=log.md"]],
     ["a longer note that starts with Error:", 'Error: File "x.md" not found.\nSeen again today.', ["read", "path=x.md"]],
-    ["a note that quotes a failure about another file", 'Error: File "other.md" not found.', ["read", "path=log.md"]],
-    ["a property value that starts with Error:", "Error: timeout", ["property:read", "name=status"]],
+    ["a note that goes on after a usage line", "Error: Missing required parameter: query\nUsage: search query=<text>\nSeen today.", ["read", "path=x.md"]],
     ["output with Error: further down", "created\nError: none", ["create", "path=x.md"]],
   ];
   for (const [name, stdout, args] of results) {
