@@ -30,6 +30,7 @@ Beyond the five triage roles, the issue state machine uses more labels. See [`is
 | flag | `afk-ready` | Brief tight enough for autonomous-agent pickup. Orthogonal to `status:*`. |
 | flag | `kind:bse` | Bug or small enhancement; opportunistic / throw-in work |
 | flag | `priority: high` | Escalate scheduling |
+| flag | `publish-failure` | A release did not finish publishing. Set by `publish-watchdog.yml` |
 | intent | `intent:structural` | Refactor with no user-visible change. Snapshot diff must be empty. |
 | reference | `adr` | Issue references or proposes an ADR |
 | area | `area:*` | Code area scope. Deferred — create on first use. |

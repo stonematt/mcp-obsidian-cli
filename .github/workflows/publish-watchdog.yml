@@ -1,0 +1,28 @@
+name: Publish watchdog
+# Opens an issue when publish.yml fails. Separate from publish.yml so that it
+# still runs when the publish job dies. GitHub only starts it from the copy on
+# the default branch (master).
+on:
+  workflow_run:
+    workflows: ["Publish to npm + MCP Registry"]
+    types: [completed]
+permissions:
+  contents: read
+  actions: read
+  issues: write
+# One at a time, so two failures of one version cannot both open an issue.
+concurrency:
+  group: publish-watchdog
+jobs:
+  report:
+    if: contains(fromJSON('["failure", "timed_out", "startup_failure"]'), github.event.workflow_run.conclusion)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: node scripts/report-publish-failure.js "$RUN_ID"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
