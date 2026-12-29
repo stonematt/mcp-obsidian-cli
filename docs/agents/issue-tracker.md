@@ -75,3 +75,16 @@ went through a PR, even though the automated bump plus `test/version-sync.test.j
 redundant in the happy path.
 
 This ritual is what #95 automates; it replaces the old hand-edit checklist.
+
+### When a publish fails
+
+`publish-watchdog.yml` opens an issue labelled `publish-failure` that names the version, the failing
+step and the run. Another failure of the same version adds a comment. Once the tag exists,
+re-running the `master` run skips every publish step and still passes, so check npm, the MCP
+Registry and GitHub Releases before closing the issue.
+
+To see what it would write for a past run, without writing anything:
+
+```bash
+node scripts/report-publish-failure.js <run-id> --dry-run
+```
