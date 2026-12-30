@@ -250,6 +250,43 @@ describe("a stranger filling the stores", () => {
   });
 });
 
+describe("sign-in body size limit", () => {
+  beforeEach(startApp);
+  afterEach(stopApp);
+
+  const postForm = (path, fields) =>
+    fetch(base + path, { method: "POST", redirect: "manual", body: new URLSearchParams(fields) });
+
+  it("refuses a large form on /authorize and /token and keeps serving", async () => {
+    const { clientId } = await api.start();
+    const scope = " ".repeat(20_000);
+    assert.equal((await postForm("/authorize", { client_id: clientId, scope })).status, 413);
+    assert.equal((await postForm("/token", { client_id: clientId, scope })).status, 413);
+    assert.ok((await api.signIn()).access_token);
+  });
+
+  it("refuses a large registration and keeps serving", async () => {
+    const res = await fetch(`${base}/register`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ redirect_uris: Array(10_000).fill("x") }),
+    });
+    assert.equal(res.status, 413);
+    assert.ok((await res.text()).length < 200);
+    assert.ok((await api.signIn()).access_token);
+  });
+
+  it("still allows a normal registration and sign-in", async () => {
+    const res = await api.register();
+    assert.equal(res.status, 201);
+    assert.deepEqual((await res.json()).redirect_uris, [CALLBACK]);
+
+    const { access_token } = await api.signIn();
+    const list = await api.rpc(access_token, { jsonrpc: "2.0", id: 1, method: "tools/list" });
+    assert.equal(list.status, 200);
+  });
+});
+
 describe("HTTP tools", () => {
   let token, client;
   before(async () => {
