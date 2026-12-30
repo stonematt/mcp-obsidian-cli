@@ -44,6 +44,9 @@ import { registerVaultResources } from "./lib/resources.js";
  * @param {Set<string>} [opts.knownVaults] - Vault names Obsidian knows about.
  * @param {string|null} [opts.runtimeVault] - Initial runtime vault (or null
  *   to prompt-on-first-use when knownVaults is non-empty).
+ * @param {string[]|null} [opts.readOnlyTools] - When given, register only the
+ *   typed tools with these names, marked read-only. The pass-through tool,
+ *   the vault resources and the prompts are left out.
  * @returns {McpServer}
  */
 export function createServer({
@@ -53,6 +56,7 @@ export function createServer({
   version,
   knownVaults = new Set(),
   runtimeVault = null,
+  readOnlyTools = null,
 } = {}) {
   // Verbs whose successful execution invalidates the cached help output
   // (the CLI restarts or a plugin reloads, so verb/flag shapes may shift).
@@ -122,6 +126,15 @@ export function createServer({
     version,
     capabilities: { tools: {} },
   });
+
+  if (readOnlyTools) {
+    const entries = TYPED_TOOL_ENTRIES.filter((e) => readOnlyTools.includes(e.name));
+    registerTypedTools(server, runTool, entries, {}, {
+      readOnlyHint: true,
+      openWorldHint: false,
+    });
+    return server;
+  }
 
   // ---- Generic pass-through tool ------------------------------------------
 

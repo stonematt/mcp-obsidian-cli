@@ -4,7 +4,8 @@
  *
  * This is the only file that performs side effects at module load:
  * config + version + prompts are read here, the CLI path is probed, the
- * adapter is built, and the stdio transport is connected. Importing
+ * adapter is built, and the stdio transport is connected (or, with
+ * MCP_HTTP=1, the read-only HTTP server is started). Importing
  * `../server.js` directly produces no I/O — see `test/server.test.js`.
  *
  * Environment variables:
@@ -12,6 +13,14 @@
  *   OBSIDIAN_VAULT       - Vault name to use (default: "")
  *   OBSIDIAN_TIMEOUT_MS  - Command timeout in ms (default: 15000)
  *   OBSIDIAN_SKIP_PROCESS_CHECK - Set to 1 to skip the running-process pre-check
+ *
+ * Read-only HTTP mode (off by default; replaces stdio). Listens on 127.0.0.1
+ * only, so a tunnel must provide the public https address:
+ *   MCP_HTTP             - Set to 1 to turn it on
+ *   MCP_HTTP_PORT        - Local port (default: 8787)
+ *   MCP_PUBLIC_URL       - Public https origin, e.g. https://vault.example.com
+ *   MCP_SIGNIN_PASSCODE  - Passcode for the sign-in page, at least 16 characters
+ *   OBSIDIAN_VAULT       - Required in this mode; no request can change it
  *
  * Requirements:
  *   - Obsidian must be running with the CLI plugin active.
@@ -34,6 +43,7 @@ import {
 import {
   createObsidianCli,
   createObsidianRunningChecker,
+  isTruthyEnv,
   resolveCliPath,
 } from "../lib/obsidian-cli.js";
 import { createVerbManifest } from "../lib/manifest.js";
@@ -63,6 +73,11 @@ async function main() {
   const config = loadConfig(CONFIG_FILE);
   const version = loadVersion(PKG_JSON);
   const knownVaults = loadKnownVaults(OBSIDIAN_REGISTRY);
+
+  if (isTruthyEnv(process.env.MCP_HTTP)) {
+    await runHttp({ config, version, knownVaults });
+    return;
+  }
 
   const prompts = Object.fromEntries(
     PROMPT_FILES.map((slug) => [
@@ -123,6 +138,36 @@ async function main() {
 
   console.error("obsidian-mcp server running on stdio");
   await server.connect(new StdioServerTransport());
+}
+
+/** Start the read-only HTTP server. Its code is loaded only in this mode. */
+async function runHttp({ config, version, knownVaults }) {
+  const { loadHttpSettings, startHttpServer } = await import("../lib/http-server.js");
+
+  let settings;
+  try {
+    settings = loadHttpSettings(process.env, knownVaults);
+  } catch (err) {
+    console.error(err.message);
+    process.exit(1);
+  }
+  // The CLI child process inherits this environment and has no use for it.
+  delete process.env.MCP_SIGNIN_PASSCODE;
+
+  const cli = createObsidianCli({
+    cliPath: await resolveCliPath(config.cliPath),
+    vault: settings.vault,
+    timeoutMs: config.timeoutMs,
+    killSignal: "SIGKILL",
+  });
+  cli.isObsidianRunning = createObsidianRunningChecker();
+
+  await startHttpServer({ settings, cli, version, knownVaults });
+  console.error(`obsidian-mcp server running on http://127.0.0.1:${settings.port} (read-only)`);
+
+  if (!(await cli.isObsidianRunning())) {
+    console.error("Warning: Obsidian not detected. Tool calls will fail until Obsidian is running.");
+  }
 }
 
 main().catch((err) => {
